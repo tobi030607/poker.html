@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Poker</title>
+
+<style>
+
+body{
+background:#0b6623;
+font-family:Arial;
+color:white;
+text-align:center;
+}
+
+#table{
+width:900px;
+height:500px;
+background:#145a32;
+margin:auto;
+border-radius:250px;
+padding:20px;
+}
+
+.player{
+margin:15px;
+}
+
+.cards{
+margin-top:5px;
+}
+
+.card{
+display:inline-block;
+width:60px;
+height:90px;
+background:white;
+color:black;
+border-radius:8px;
+line-height:90px;
+font-weight:bold;
+margin:4px;
+}
+
+#board{
+margin:20px;
+}
+
+button{
+padding:10px 20px;
+margin:10px;
+font-size:16px;
+cursor:pointer;
+border:none;
+border-radius:5px;
+}
+
+#pot{
+font-size:20px;
+margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Texas Hold'em Poker</h1>
+
+<div id="table">
+
+<div id="ai1" class="player">
+AI 1 (1000 Chips)
+<div class="cards"></div>
+</div>
+
+<div id="ai2" class="player">
+AI 2 (1000 Chips)
+<div class="cards"></div>
+</div>
+
+<div id="board"></div>
+
+<div id="player" class="player">
+Du (1000 Chips)
+<div class="cards"></div>
+</div>
+
+<div id="pot">Pot: 0</div>
+
+</div>
+
+<div>
+
+<button onclick="fold()">Fold</button>
+<button onclick="call()">Call</button>
+<button onclick="raise()">Raise</button>
+<button onclick="startGame()">Neue Runde</button>
+
+</div>
+
+<script>
+
+const suits=["♠","♥","♦","♣"]
+const ranks=["2","3","4","5","6","7","8","9","10","J","Q","K","A"]
+
+let deck=[]
+let playerHand=[]
+let ai1Hand=[]
+let ai2Hand=[]
+let board=[]
+let pot=0
+
+let playerChips=1000
+let ai1Chips=1000
+let ai2Chips=1000
+
+function createDeck(){
+
+deck=[]
+
+for(let s of suits){
+for(let r of ranks){
+
+deck.push({rank:r,suit:s})
+
+}
+}
+
+}
+
+function shuffle(){
+
+for(let i=deck.length-1;i>0;i--){
+
+let j=Math.floor(Math.random()*(i+1))
+
+let temp=deck[i]
+deck[i]=deck[j]
+deck[j]=temp
+
+}
+
+}
+
+function draw(){
+return deck.pop()
+}
+
+function renderCards(element,cards){
+
+let html=""
+
+for(let c of cards){
+
+html+=`<div class="card">${c.rank}${c.suit}</div>`
+
+}
+
+element.innerHTML=html
+
+}
+
+function renderHidden(element,count){
+
+let html=""
+
+for(let i=0;i<count;i++){
+
+html+=`<div class="card">🂠</div>`
+
+}
+
+element.innerHTML=html
+
+}
+
+function startGame(){
+
+createDeck()
+shuffle()
+
+playerHand=[draw(),draw()]
+ai1Hand=[draw(),draw()]
+ai2Hand=[draw(),draw()]
+
+board=[]
+pot=30
+
+renderCards(document.querySelector("#player .cards"),playerHand)
+
+renderHidden(document.querySelector("#ai1 .cards"),2)
+renderHidden(document.querySelector("#ai2 .cards"),2)
+
+document.getElementById("board").innerHTML=""
+
+updatePot()
+
+setTimeout(flop,1000)
+
+}
+
+function flop(){
+
+board.push(draw(),draw(),draw())
+
+renderCards(document.getElementById("board"),board)
+
+setTimeout(turn,1000)
+
+}
+
+function turn(){
+
+board.push(draw())
+
+renderCards(document.getElementById("board"),board)
+
+setTimeout(river,1000)
+
+}
+
+function river(){
+
+board.push(draw())
+
+renderCards(document.getElementById("board"),board)
+
+}
+
+function updatePot(){
+
+document.getElementById("pot").innerText="Pot: "+pot
+
+}
+
+function fold(){
+
+alert("Du hast gefoldet")
+
+}
+
+function call(){
+
+pot+=10
+playerChips-=10
+
+updatePot()
+
+aiTurn()
+
+}
+
+function raise(){
+
+pot+=20
+playerChips-=20
+
+updatePot()
+
+aiTurn()
+
+}
+
+function aiTurn(){
+
+let r=Math.random()
+
+if(r<0.3){
+
+alert("Eine AI foldet")
+
+}
+
+else{
+
+pot+=20
+
+updatePot()
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
